@@ -6,6 +6,7 @@
 //   - "sqlite" : zero-install local database stored in a single file, using
 //                Node's built-in node:sqlite module (Node 22.13+)
 //   - "turso"  : hosted SQLite (free tier, no card) over HTTP — same SQL as sqlite
+//   - "postgres": PostgreSQL, e.g. Supabase's free database (DATABASE_URL)
 //
 // Interface:
 //   db.dialect                  "mysql" | "sqlite"
@@ -326,6 +327,92 @@ async function createTurso(config) {
   };
 }
 
+// PostgreSQL (e.g. Supabase free database) via the built-in client in pg-client.js.
+function toPostgresSql(sql) {
+  let text = sql.trim();
+  let ignore = false;
+  if (/^INSERT OR IGNORE INTO/i.test(text)) {
+    text = text.replace(/^INSERT OR IGNORE INTO/i, "INSERT INTO");
+    ignore = true;
+  }
+  // ? -> $1, $2 … (outside single-quoted strings)
+  let index = 0;
+  let out = "";
+  let quoted = false;
+  for (const char of text) {
+    if (char === "'") quoted = !quoted;
+    if (char === "?" && !quoted) {
+      index += 1;
+      out += `$${index}`;
+    } else {
+      out += char;
+    }
+  }
+  if (ignore) out += " ON CONFLICT DO NOTHING";
+  // Every app table has an "id" primary key except schema_migrations.
+  if (/^INSERT/i.test(out) && !/schema_migrations/i.test(out) && !/RETURNING/i.test(out)) out += " RETURNING id";
+  return out;
+}
+
+async function createPostgres(config) {
+  const { createPool } = await import("./pg-client.js");
+  const pool = createPool(config.url, { max: 4 });
+
+  function wrap(run) {
+    const exec = async (sql, params) => {
+      try {
+        return await run(toPostgresSql(sql), normaliseParams(params));
+      } catch (error) {
+        if (error.code === "23505") error.dbCode = "DUPLICATE";
+        else if (error.code === "23503") error.dbCode = "FOREIGN_KEY";
+        throw error;
+      }
+    };
+    return {
+      async query(sql, params) { return (await exec(sql, params)).rows; },
+      async get(sql, params) { return (await exec(sql, params)).rows[0]; },
+      async run(sql, params) {
+        const result = await exec(sql, params);
+        return { insertId: result.rows[0]?.id ?? 0, affectedRows: result.affectedRows };
+      },
+    };
+  }
+
+  const base = wrap((sql, params) => pool.query(sql, params));
+  return {
+    dialect: "postgres",
+    driver: "postgres",
+    ...base,
+    transaction(work) {
+      return pool.withConnection(async (connection) => {
+        await connection.query("BEGIN");
+        try {
+          const result = await work(wrap((sql, params) => connection.query(sql, params)));
+          await connection.query("COMMIT");
+          return result;
+        } catch (error) {
+          await connection.query("ROLLBACK").catch(() => {});
+          throw error;
+        }
+      });
+    },
+    async hasTable(name) {
+      const row = await base.get("SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = ?", [name]);
+      return Number(row.count) > 0;
+    },
+    async hasColumn(table, column) {
+      const row = await base.get(
+        "SELECT COUNT(*) AS count FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?",
+        [table, column],
+      );
+      return Number(row.count) > 0;
+    },
+    async close() {
+      await pool.end();
+    },
+  };
+}
+
 export async function createDatabase(env = process.env, root = process.cwd()) {
   const client = (env.DB_CLIENT || "sqlite").toLowerCase();
   if (client === "mysql") {
@@ -352,7 +439,11 @@ export async function createDatabase(env = process.env, root = process.cwd()) {
     }
     return createTurso({ url: env.TURSO_DATABASE_URL, token: env.TURSO_AUTH_TOKEN });
   }
-  throw new Error(`Unsupported DB_CLIENT "${client}". Use "sqlite", "turso" or "mysql".`);
+  if (client === "postgres" || client === "supabase") {
+    if (!env.DATABASE_URL) throw new Error("DB_CLIENT=postgres needs DATABASE_URL (postgresql://user:password@host:5432/postgres).");
+    return createPostgres({ url: env.DATABASE_URL });
+  }
+  throw new Error(`Unsupported DB_CLIENT "${client}". Use "sqlite", "postgres", "turso" or "mysql".`);
 }
 
 // Convert database timestamps (MySQL Date objects or SQLite "YYYY-MM-DD HH:MM:SS"

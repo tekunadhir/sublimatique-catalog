@@ -6,7 +6,7 @@ A jersey catalog for a sublimation design studio: a public, image-first catalog 
 
 - React 18 + Vite + Tailwind (frontend)
 - Express 5 REST API
-- Database: **SQLite** (default, built into Node, nothing to install), **Turso** hosted SQLite (`DB_CLIENT=turso`) or **MySQL** (`DB_CLIENT=mysql`)
+- Database: **SQLite** (default, built into Node, nothing to install), **PostgreSQL**/Supabase (`DB_CLIENT=postgres`, built-in client, no extra package), **Turso** (`DB_CLIENT=turso`) or **MySQL** (`DB_CLIENT=mysql`)
 - Multer image uploads stored in `uploads/` or Supabase Storage (`STORAGE=supabase`); optional in-browser optimisation to 2400 px WebP
 - JWT admin sessions in HttpOnly, SameSite=Strict cookies; bcrypt password hash
 
@@ -61,7 +61,7 @@ Uploads are validated by MIME type **and** file signature (JPG, PNG, WebP only, 
 
 ## Publish online for free
 
-- **No credit card:** **[deploy/DEPLOY-FREE.md](deploy/DEPLOY-FREE.md)** — Render (website) + Turso (database) + Supabase Storage (images), using `render.yaml`.
+- **No credit card:** **[deploy/DEPLOY-FREE.md](deploy/DEPLOY-FREE.md)** — Render (website) + Supabase (database and images), using `render.yaml`.
 - **Own server:** **[deploy/DEPLOY.md](deploy/DEPLOY.md)** — Oracle Cloud Always Free VM + one setup script (needs a card for verification).
 
 ## Production

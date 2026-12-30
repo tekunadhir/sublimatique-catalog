@@ -1,5 +1,5 @@
 # Render Blueprint: free web service, no credit card.
-# Database: Turso (free). Images: Supabase Storage (free).
+# Database + images: one free Supabase project (Postgres + Storage).
 # See deploy/DEPLOY-FREE.md for the step-by-step guide.
 services:
   - type: web
@@ -19,10 +19,8 @@ services:
       - key: TRUST_PROXY
         value: "1"
       - key: DB_CLIENT
-        value: turso
-      - key: TURSO_DATABASE_URL
-        sync: false
-      - key: TURSO_AUTH_TOKEN
+        value: postgres
+      - key: DATABASE_URL
         sync: false
       - key: STORAGE
         value: supabase

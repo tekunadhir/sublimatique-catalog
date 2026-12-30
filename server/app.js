@@ -272,13 +272,13 @@ export function createApp({ db, uploadDirectory, distDirectory, env = process.en
     app.get(`/api/${route}`, asyncRoute(async (_request, response) => {
       const rows = await db.query(
         `SELECT x.id, x.name,
-          (SELECT COUNT(*) FROM designs d WHERE d.${table === "categories" ? "category_id" : "type_id"} = x.id AND d.is_published = 1) AS publishedCount
+          (SELECT COUNT(*) FROM designs d WHERE d.${table === "categories" ? "category_id" : "type_id"} = x.id AND d.is_published = 1) AS published_count
          FROM ${table} x ORDER BY ${orderBy}`,
       );
       response.json(rows.map((row) => ({
         id: Number(row.id),
         name: row.name,
-        publishedCount: Number(row.publishedCount),
+        publishedCount: Number(row.published_count),
       })));
     }));
 

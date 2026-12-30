@@ -5,13 +5,14 @@
 
 function types(db) {
   const mysql = db.dialect === "mysql";
+  const pg = db.dialect === "postgres";
   return {
-    pk: mysql ? "INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY" : "INTEGER PRIMARY KEY AUTOINCREMENT",
+    pk: mysql ? "INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY" : pg ? "SERIAL PRIMARY KEY" : "INTEGER PRIMARY KEY AUTOINCREMENT",
     fk: mysql ? "INT UNSIGNED" : "INTEGER",
-    timestamp: mysql ? "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP" : "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP",
+    timestamp: mysql ? "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP" : pg ? "TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP" : "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP",
     updatedTimestamp: mysql
       ? "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
-      : "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP",
+      : pg ? "TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP" : "TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP",
     bool: mysql ? "BOOLEAN" : "INTEGER",
     text: "TEXT",
     tableOptions: mysql ? " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" : "",
@@ -79,6 +80,8 @@ export const migrations = [
       if (db.dialect === "mysql") {
         // Allow longer product descriptions.
         await db.run("ALTER TABLE designs MODIFY description TEXT NOT NULL");
+      } else if (db.dialect === "postgres") {
+        await db.run("ALTER TABLE designs ALTER COLUMN description TYPE TEXT");
       }
 
       await db.run(`CREATE TABLE IF NOT EXISTS design_images (
@@ -115,7 +118,7 @@ export const migrations = [
         CONSTRAINT fk_enquiries_design FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE SET NULL
       )${t.tableOptions}`);
 
-      if (db.dialect === "sqlite") {
+      if (db.dialect !== "mysql") {
         await db.run("CREATE INDEX IF NOT EXISTS idx_designs_created_at ON designs(created_at)");
         await db.run("CREATE INDEX IF NOT EXISTS idx_designs_category ON designs(category_id)");
         await db.run("CREATE INDEX IF NOT EXISTS idx_designs_type ON designs(type_id)");
