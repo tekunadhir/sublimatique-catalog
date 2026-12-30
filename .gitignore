@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+uploads/
+data/
+.DS_Store
+.transfer-snapshot.tgz
+import/
