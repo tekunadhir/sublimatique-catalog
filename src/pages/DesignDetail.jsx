@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, MessageCircle, X } from "l
 import { apiRequest, VIEW_LABELS } from "../api.js";
 import { Link } from "../router.jsx";
 import { DesignCard, JerseyOutline, pad } from "../components.jsx";
+import { whatsappLink } from "../whatsapp.js";
 
 function Lightbox({ images, index, onClose, onStep, name }) {
   useEffect(() => {
@@ -35,7 +36,7 @@ function Lightbox({ images, index, onClose, onStep, name }) {
   );
 }
 
-export default function DesignDetailPage({ id, catalogue, onEnquire }) {
+export default function DesignDetailPage({ id, catalogue }) {
   const [design, setDesign] = useState(null);
   const [status, setStatus] = useState("loading");
   const [active, setActive] = useState(0);
@@ -191,19 +192,15 @@ export default function DesignDetailPage({ id, catalogue, onEnquire }) {
           {design.description && <p className="detail-description">{design.description}</p>}
 
           <div className="detail-actions">
-            <button className="button button-accent button-block" onClick={() => onEnquire(design, colour)}>
-              Request a quotation <ArrowRight size={17} />
-            </button>
-            {catalogue.config?.whatsapp && (
-              <a
-                className="button button-outline button-block"
-                href={`https://wa.me/${catalogue.config.whatsapp}?text=${encodeURIComponent(`Hi Sublimatique, I'm interested in ${design.name} (${design.code})${colour ? ` in ${colour.name}` : ""}.`)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={17} /> Ask on WhatsApp
-              </a>
-            )}
+            <a
+              className="button button-accent button-block"
+              href={whatsappLink(catalogue.config, design, colour)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle size={18} /> Request a quotation on WhatsApp
+            </a>
+            {colour && <p className="detail-note">Your WhatsApp message will mention the {colour.name} colour.</p>}
           </div>
           <ul className="detail-perks">
             <li>Custom names, numbers &amp; logos</li>

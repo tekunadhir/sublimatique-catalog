@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { navigate } from "../router.jsx";
+import { whatsappLink } from "../whatsapp.js";
 import { CardSkeletons, DesignCard, JerseyOutline, pad } from "../components.jsx";
 
 function buildQuery(next) {
@@ -10,7 +11,7 @@ function buildQuery(next) {
   return `/designs${text ? `?${text}` : ""}`;
 }
 
-export default function CatalogPage({ catalogue, query, onEnquire }) {
+export default function CatalogPage({ catalogue, query }) {
   const { designs, types, categories, loading, error } = catalogue;
   const filters = {
     q: query.get("q") || "",
@@ -24,10 +25,9 @@ export default function CatalogPage({ catalogue, query, onEnquire }) {
 
   useEffect(() => setSearch(filters.q), [filters.q]);
 
-  // Open the quotation drawer when arriving from a "Get a quote" link.
+  // Old "?enquire=1" links: just clean up the address.
   useEffect(() => {
     if (query.get("enquire")) {
-      onEnquire();
       navigate(buildQuery(filters), { replace: true, keepScroll: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -170,7 +170,7 @@ export default function CatalogPage({ catalogue, query, onEnquire }) {
             <h3>{designs.length ? "No designs match those filters." : "New designs are on the way."}</h3>
             <p>{designs.length ? "Try another sport, collection or search term." : "Published designs will appear here as soon as they are released."}</p>
             {hasFilters && <button className="button button-outline" onClick={() => { setSearch(""); navigate("/designs", { replace: true }); }}>Clear filters</button>}
-            <button className="button button-accent" onClick={() => onEnquire()}>Ask for a custom design</button>
+            <a className="button button-accent" href={whatsappLink(catalogue.config)} target="_blank" rel="noreferrer">Ask for a custom design</a>
           </div>
         )}
       </section>

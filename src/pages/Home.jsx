@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "../router.jsx";
+import { whatsappLink } from "../whatsapp.js";
 import { CardSkeletons, DesignCard, JerseyOutline, Reveal, pad } from "../components.jsx";
 
 function HeroShowcase({ designs }) {
@@ -65,7 +66,7 @@ const steps = [
   ["Deliver", "Names, numbers and sizes finished and packed per player."],
 ];
 
-export default function HomePage({ catalogue, onEnquire }) {
+export default function HomePage({ catalogue }) {
   const { designs, types, categories, loading } = catalogue;
   const featured = [...designs].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8);
   const heroDesigns = featured.filter((design) => design.featured).slice(0, 5);
@@ -96,7 +97,7 @@ export default function HomePage({ catalogue, onEnquire }) {
             <p>Original, full-panel sublimated jerseys for football, futsal, basketball, esports, running and corporate teams.</p>
             <div className="hero-actions">
               <Link to="/designs" className="button button-accent">Explore the catalog <ArrowRight size={17} /></Link>
-              <button className="button button-outline" onClick={() => onEnquire()}>Request a quote</button>
+              <a className="button button-outline" href={whatsappLink(catalogue.config)} target="_blank" rel="noreferrer">Request a quote</a>
             </div>
             <dl className="hero-stats">
               <div><dt>{loading ? "—" : pad(designs.length)}</dt><dd>Designs</dd></div>
@@ -198,8 +199,8 @@ export default function HomePage({ catalogue, onEnquire }) {
         <Reveal className="cta-inner">
           <span className="eyebrow">READY WHEN YOU ARE</span>
           <h2>Your team.<br /><em>Your identity.</em></h2>
-          <p>Send us a design you like, your quantity and deadline — we'll come back with a quotation.</p>
-          <button className="button button-dark" onClick={() => onEnquire()}>Request a quotation <ArrowRight size={17} /></button>
+          <p>WhatsApp us a design you like, your quantity and deadline — we'll come back with a quotation.</p>
+          <a className="button button-dark" href={whatsappLink(catalogue.config)} target="_blank" rel="noreferrer">Request a quotation <ArrowRight size={17} /></a>
         </Reveal>
       </section>
     </main>

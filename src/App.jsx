@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { fetchPublicCatalogue } from "./api.js";
 import { useRoute } from "./router.jsx";
 import { Footer, Header, Marquee } from "./components.jsx";
-import EnquiryDrawer from "./EnquiryForm.jsx";
 import HomePage from "./pages/Home.jsx";
 import CatalogPage from "./pages/Catalog.jsx";
 import DesignDetailPage from "./pages/DesignDetail.jsx";
@@ -45,15 +44,12 @@ export default function App() {
   const route = useRoute();
   const isAdmin = route.path === "/admin" || route.path.startsWith("/admin/");
   const [catalogue, reload] = useCatalogue(!isAdmin);
-  const [enquiry, setEnquiry] = useState(null);
 
   // Refresh on every public page change too.
   useEffect(() => {
     if (!isAdmin) reload();
   }, [route.path, isAdmin, reload]);
 
-  const openEnquiry = useCallback((design = null, colour = null) => setEnquiry({ design, colour }), []);
-  const closeEnquiry = useCallback(() => setEnquiry(null), []);
 
   if (isAdmin) {
     return (
@@ -65,9 +61,9 @@ export default function App() {
 
   const detailMatch = route.path.match(/^\/designs\/([^/]+)$/);
   let page;
-  if (route.path === "/") page = <HomePage catalogue={catalogue} onEnquire={openEnquiry} />;
-  else if (route.path === "/designs") page = <CatalogPage catalogue={catalogue} query={route.query} onEnquire={openEnquiry} />;
-  else if (detailMatch) page = <DesignDetailPage id={decodeURIComponent(detailMatch[1])} catalogue={catalogue} onEnquire={openEnquiry} />;
+  if (route.path === "/") page = <HomePage catalogue={catalogue} />;
+  else if (route.path === "/designs") page = <CatalogPage catalogue={catalogue} query={route.query} />;
+  else if (detailMatch) page = <DesignDetailPage id={decodeURIComponent(detailMatch[1])} catalogue={catalogue} />;
   else {
     page = (
       <main id="main" className="detail-page">
@@ -83,17 +79,10 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Header path={route.path} />
+      <Header path={route.path} config={catalogue.config} />
       <Marquee />
       <div className="page-transition" key={route.path}>{page}</div>
-      <Footer types={catalogue.types} />
-      <EnquiryDrawer
-        open={Boolean(enquiry)}
-        design={enquiry?.design}
-        colour={enquiry?.colour}
-        config={catalogue.config}
-        onClose={closeEnquiry}
-      />
+      <Footer types={catalogue.types} config={catalogue.config} />
     </>
   );
 }

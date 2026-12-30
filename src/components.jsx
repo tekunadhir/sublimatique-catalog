@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { Link, navigate } from "./router.jsx";
+import { whatsappLink } from "./whatsapp.js";
 
 export const pad = (value) => String(value).padStart(2, "0");
 
@@ -66,7 +67,7 @@ export function Marquee() {
   );
 }
 
-export function Header({ path }) {
+export function Header({ path, config }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -98,7 +99,7 @@ export function Header({ path }) {
             setTimeout(() => document.getElementById("types")?.scrollIntoView({ behavior: "smooth" }), 60);
             setMenuOpen(false);
           }}>Jersey types</Link>
-          <Link to="/designs?enquire=1" className="nav-link nav-cta">Get a quote</Link>
+          <a href={whatsappLink(config)} target="_blank" rel="noreferrer" className="nav-link nav-cta">Get a quote</a>
         </nav>
         <div className="header-actions">
           <button
@@ -138,7 +139,7 @@ export function Header({ path }) {
   );
 }
 
-export function Footer({ types = [] }) {
+export function Footer({ types = [], config }) {
   return (
     <footer className="site-footer">
       <div className="footer-main">
@@ -151,7 +152,7 @@ export function Footer({ types = [] }) {
             <span className="footer-label">Explore</span>
             <Link to="/">Home</Link>
             <Link to="/designs">All designs</Link>
-            <Link to="/designs?enquire=1">Request a quote</Link>
+            <a href={whatsappLink(config)} target="_blank" rel="noreferrer">Request a quote (WhatsApp)</a>
           </div>
           <div>
             <span className="footer-label">Jersey types</span>
