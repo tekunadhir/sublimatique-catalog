@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { fetchPublicCatalogue } from "./api.js";
 import { useRoute } from "./router.jsx";
-import { Footer, Header, Marquee } from "./components.jsx";
+import { Footer, Header, Marquee, WhatsAppFloat } from "./components.jsx";
 import HomePage from "./pages/Home.jsx";
 import CatalogPage from "./pages/Catalog.jsx";
 import DesignDetailPage from "./pages/DesignDetail.jsx";
@@ -83,6 +83,7 @@ export default function App() {
       <Marquee />
       <div className="page-transition" key={route.path}>{page}</div>
       <Footer types={catalogue.types} config={catalogue.config} />
+      <WhatsAppFloat config={catalogue.config} />
     </>
   );
 }

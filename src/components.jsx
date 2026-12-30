@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, Search, X } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle, Search, X } from "lucide-react";
 import { Link, navigate } from "./router.jsx";
 import { whatsappLink } from "./whatsapp.js";
 
@@ -229,5 +229,21 @@ export function JerseyOutline({ className = "" }) {
       <path d="M228 64 L300 134 L372 64 L452 92 Q502 112 550 190 L488 264 Q464 242 442 228 L448 642 Q300 664 152 642 L158 228 Q136 242 112 264 L50 190 Q98 112 148 92 Z" />
       <path d="M228 64 L300 134 L372 64" />
     </svg>
+  );
+}
+
+// Floating "chat on WhatsApp" button shown on every public page.
+export function WhatsAppFloat({ config }) {
+  return (
+    <a
+      className="whatsapp-float"
+      href={whatsappLink(config)}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Chat with Sublimatique on WhatsApp"
+    >
+      <MessageCircle size={24} />
+      <span>WhatsApp us</span>
+    </a>
   );
 }
